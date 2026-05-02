@@ -1,0 +1,12 @@
+tensorflow-macos
+tensorflow-metal
+numpy
+pandas
+matplotlib
+scikit-learn
+opencv-python
+fastapi
+uvicorn
+pillow
+streamlit
+kagglehub
