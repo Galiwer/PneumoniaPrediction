@@ -10,3 +10,4 @@ uvicorn
 pillow
 streamlit
 kagglehub
+python-multipart

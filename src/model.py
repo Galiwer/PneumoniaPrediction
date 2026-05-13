@@ -4,9 +4,10 @@ from tensorflow.keras import models
 
 def model():
     model = MobileNetV2(
-        input_shape=(224, 224, 3),
+        input_shape=(160, 160, 3),
         include_top=False,
         weights='imagenet',
+        alpha=0.5,
     )
 
     model.trainable = False

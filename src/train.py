@@ -17,24 +17,38 @@ trainpath = str(PROJECT_ROOT / 'Dataset/chest_xray/train')
 valpath = str(PROJECT_ROOT / 'Dataset/chest_xray/val')
 
 MODEL_DIR = PROJECT_ROOT / 'model'
-modelpath = str(MODEL_DIR / 'model.h5')
+modelpath = str(MODEL_DIR / 'model.keras')
 
 
 class TrainingProgressCallback(tf.keras.callbacks.Callback):
-    def __init__(self, on_stage=None, on_epoch=None):
+    def __init__(self, on_stage=None, on_epoch=None, should_stop=None):
         super().__init__()
         self.on_stage = on_stage
         self.on_epoch = on_epoch
+        self.should_stop = should_stop
 
     def _stage(self, message, progress=None):
         if self.on_stage:
             self.on_stage(message, progress)
 
+    def _check_stop(self):
+        if self.should_stop and self.should_stop():
+            self._stage("Training cancelled.", None)
+            self.model.stop_training = True
+            return True
+        return False
+
     def on_train_begin(self, logs=None):
         self._stage("Starting training...", 40)
 
+    def on_train_batch_begin(self, batch, logs=None):
+        self._check_stop()
+
     def on_epoch_begin(self, epoch, logs=None):
         self._stage(f"Epoch {epoch + 1} in progress...", None)
+
+        if self._check_stop():
+            return
 
     def on_epoch_end(self, epoch, logs=None):
         logs = logs or {}
@@ -43,7 +57,7 @@ class TrainingProgressCallback(tf.keras.callbacks.Callback):
         self._stage(f"Epoch {epoch + 1} complete", None)
 
 
-def train(epochs=5, on_stage=None, on_epoch=None):
+def train(epochs=5, on_stage=None, on_epoch=None, should_stop=None):
     if on_stage:
         on_stage("Loading datasets...", 5)
     traindata, valdata, testdata = dl(trainpath, valpath, testpath)
@@ -62,7 +76,13 @@ def train(epochs=5, on_stage=None, on_epoch=None):
         traindata,
         validation_data=valdata,
         epochs=epochs,
-        callbacks=[TrainingProgressCallback(on_stage=on_stage, on_epoch=on_epoch)],
+        callbacks=[
+            TrainingProgressCallback(
+                on_stage=on_stage,
+                on_epoch=on_epoch,
+                should_stop=should_stop,
+            )
+        ],
         verbose=0,
     )
 

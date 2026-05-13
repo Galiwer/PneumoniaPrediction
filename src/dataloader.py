@@ -1,7 +1,7 @@
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
-IMG_SIZE = (224, 224)
-BATCH_SIZE = 32
+IMG_SIZE = (160, 160)
+BATCH_SIZE = 64
 
 def dataloader(train_dir, val_dir, test_dir):
     train_gen = ImageDataGenerator(
